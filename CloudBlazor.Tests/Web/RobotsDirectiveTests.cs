@@ -1,3 +1,4 @@
+using System.Globalization;
 using AngryMonkey.CloudBlazor.Web;
 using FluentAssertions;
 using Xunit;
@@ -57,6 +58,29 @@ public class RobotsDirectiveTests
         CloudPage page = new();
         page.SetMaxSnippet(-1).SetMaxVideoPreview(-1);
         page.RobotsResult().Should().Be("max-snippet:-1, max-video-preview:-1");
+    }
+
+    [Theory]
+    [InlineData("ar")]
+    [InlineData("ar-LB")]
+    [InlineData("fa-IR")]
+    public void RobotsResult_WritesNumbersTheSameInEveryCulture(string culture)
+    {
+        // Arabic and Persian cultures put a direction mark before the minus sign; crawlers
+        // read the directive as plain ASCII, so the page's language must not change it.
+        CultureInfo original = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+
+        try
+        {
+            CloudPage page = new();
+            page.SetMaxSnippet(-1).SetMaxVideoPreview(-1);
+            page.RobotsResult().Should().Be("max-snippet:-1, max-video-preview:-1");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Text;
 
 namespace AngryMonkey.CloudBlazor.Web;
@@ -359,11 +360,13 @@ public partial class CloudPage
                     _ => "large"
                 }}");
 
+            // Directives are machine-read: format with the invariant culture, or an Arabic page
+            // writes "-1" with a leading Arabic letter mark (U+061C) that crawlers do not parse.
             if (MaxSnippet.HasValue)
-                content.Add($"max-snippet:{MaxSnippet.Value}");
+                content.Add(string.Create(CultureInfo.InvariantCulture, $"max-snippet:{MaxSnippet.Value}"));
 
             if (MaxVideoPreview.HasValue)
-                content.Add($"max-video-preview:{MaxVideoPreview.Value}");
+                content.Add(string.Create(CultureInfo.InvariantCulture, $"max-video-preview:{MaxVideoPreview.Value}"));
         }
 
         if (content.Any())
